@@ -23,6 +23,10 @@ The Designer owns visual and interaction decisions, not the HTML or data impleme
 - **Coder:** Implement `app/index.html`, `app/project-data.json`, and `.vscode/launch.json`. Integrate the Designer's agreed contract, handle data-loading and display states, verify the local run flow, and report validation results and remaining assumptions.
 - **Orchestrator/learner:** Coordinate the handoff, keep file ownership non-overlapping, resolve open questions that block implementation, and run the integrated checks. This plan is not a substitute for the unavailable Planner agent.
 
+## Pre-implementation checkpoint
+
+Before implementation starts, the contract, dependencies, task order, and validation expectations must be checked and confirmed. Work remains ordered as contract → independent implementation → HTML integration → integrated validation. The shared contract must precede implementation; dependent work must wait for required hooks or files. Validation coverage is required for every deliverable: `app/styles.css` must cover layout, responsive, focus, and contrast checks; `app/index.html` must cover semantic structure, states, keyboard navigation, and JSON integration; `app/project-data.json` must pass JSON parsing and schema/content checks; and `.vscode/launch.json` must pass strict-JSON checks and confirm a successful served run at `index.html`.
+
 ## Dependency order and parallelism
 
 1. **Agree on the shared contract (sequential, before implementation).** Designer and Coder confirm the data fields, status/priority labels, HTML-to-CSS hooks, and intended loading/empty/error states. This prevents mismatched markup and styling.
