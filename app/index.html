@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A concise overview of project ownership, status, and recent activity.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="page-title">
+      <header class="dashboard__header">
+        <p class="dashboard__eyebrow">Team overview</p>
+        <h1 id="page-title">Project Pulse</h1>
+        <p>Project status and recent activity at a glance.</p>
+        <p class="dashboard__disclaimer">Illustrative sample data; activity is not live.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="dashboard__section-heading">
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <div id="project-content" aria-live="polite" aria-busy="true">
+          <p class="loading-state" role="status">Loading projects…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const content = document.querySelector("#project-content");
+      const fallback = "Not provided";
+
+      function showState(className, message, role) {
+        content.replaceChildren();
+        content.setAttribute("aria-busy", "false");
+        const state = document.createElement("p");
+        state.className = className;
+        state.setAttribute("role", role);
+        state.textContent = message;
+        content.append(state);
+      }
+
+      function valueOrFallback(value) {
+        return typeof value === "string" && value.trim() ? value.trim() : fallback;
+      }
+
+      function addText(parent, tagName, className, label, value) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        if (label) {
+          const labelElement = document.createElement("span");
+          labelElement.className = "project-card__label";
+          labelElement.textContent = `${label}: `;
+          element.append(labelElement);
+        }
+        const valueElement = document.createElement("span");
+        valueElement.textContent = valueOrFallback(value);
+        element.append(valueElement);
+        parent.append(element);
+        return element;
+      }
+
+      function normalizeBadgeValue(value) {
+        return typeof value === "string"
+          ? value.trim().replace(/\s+/g, " ").toLowerCase()
+          : "";
+      }
+
+      function makeCard(project, index) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.setAttribute("aria-labelledby", `project-title-${index}`);
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+        const title = document.createElement("h3");
+        title.id = `project-title-${index}`;
+        title.textContent = valueOrFallback(project.name);
+        header.append(title);
+
+        const badges = document.createElement("div");
+        badges.className = "project-card__badges";
+        const statusBadge = addText(badges, "span", "status-badge", "Status", project.status);
+        statusBadge.setAttribute("data-status", normalizeBadgeValue(project.status));
+        const priorityBadge = addText(badges, "span", "priority-badge", "Priority", project.priority);
+        priorityBadge.setAttribute("data-priority", normalizeBadgeValue(project.priority));
+        header.append(badges);
+        card.append(header);
+
+        const meta = document.createElement("p");
+        meta.className = "project-card__meta";
+        addText(meta, "span", "project-card__owner", "Owner", project.owner);
+        card.append(meta);
+
+        addText(card, "p", "recent-activity", "Recent activity", project.recentActivity);
+        addText(card, "p", "project-summary", "Summary", project.summary);
+        return card;
+      }
+
+      async function loadProjects() {
+        content.setAttribute("aria-busy", "true");
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+          if (data.projects.length === 0) {
+            showState("empty-state", "No projects are available yet.", "status");
+            return;
+          }
+
+          const projects = data.projects.filter(
+            (project) => project !== null && typeof project === "object" && !Array.isArray(project)
+          );
+          if (projects.length === 0) {
+            showState("empty-state", "No project records are available yet.", "status");
+            return;
+          }
+          content.replaceChildren();
+          const grid = document.createElement("div");
+          grid.className = "project-grid";
+          projects.forEach((project, index) => grid.append(makeCard(project, index)));
+          content.append(grid);
+          content.setAttribute("aria-busy", "false");
+        } catch (error) {
+          console.error("Unable to load project data:", error);
+          showState("error-state", "Projects could not be loaded. Check that the dashboard is served over HTTP and try again.", "alert");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

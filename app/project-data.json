@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Customer Portal Refresh",
+      "owner": "Mina Patel",
+      "status": "On track",
+      "recentActivity": "Completed the account settings review this week.",
+      "priority": "High",
+      "summary": "Modernize the customer portal and make key account tasks easier to find."
+    },
+    {
+      "name": "Data Quality Initiative",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "The team identified two upstream data gaps for follow-up.",
+      "priority": "High",
+      "summary": "Improve the reliability of reporting data through shared validation checks."
+    },
+    {
+      "name": "Developer Onboarding",
+      "owner": "Alex Morgan",
+      "status": "In progress",
+      "recentActivity": "Drafted a shorter local setup guide for new contributors.",
+      "priority": "Medium",
+      "summary": "Help new team members get a working development environment more quickly."
+    },
+    {
+      "name": "Usage Insights",
+      "owner": "Sam Rivera",
+      "status": "Planning",
+      "recentActivity": "Collected feedback on the first dashboard concepts.",
+      "priority": "Low",
+      "summary": "Explore a clearer way to share product usage trends with stakeholders."
+    }
+  ]
+}
